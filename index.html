@@ -30,6 +30,10 @@
       --shadow: 0 2px 10px rgba(15, 35, 32, 0.06);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -96,7 +100,7 @@
     }
     .top-nav {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
       margin-top: 12px;
       background: rgba(11, 86, 80, 0.55);
@@ -693,22 +697,130 @@
         padding: 12px;
       }
     }
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
+      .top-nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
       .med-grid-cards,
       .calendar-months-grid {
         grid-template-columns: 1fr;
       }
     }
     @media (max-width: 560px) {
+      body {
+        padding-bottom: 24px;
+      }
+      header {
+        padding: 12px 12px 10px;
+      }
+      header h1 {
+        font-size: 1.15rem;
+      }
+      header p {
+        font-size: 0.8rem;
+      }
+      .save-pill {
+        font-size: 0.72rem;
+        padding: 4px 10px;
+      }
+      main {
+        padding: 12px 10px;
+      }
       .top-nav {
         grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-top: 10px;
+        padding: 5px;
       }
       .nav-btn {
-        font-size: 0.85rem;
-        padding: 9px 6px;
+        font-size: 0.82rem;
+        padding: 8px 6px;
+        gap: 5px;
+      }
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      button.stat-card {
+        padding: 10px 6px;
+      }
+      .stat-num {
+        font-size: 1.35rem;
+      }
+      .stat-label {
+        font-size: 0.72rem;
+        line-height: 1.2;
+      }
+      .card {
+        padding: 13px;
+        border-radius: 14px;
+      }
+      .export-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .export-btns {
+        width: 100%;
+      }
+      .export-btns button {
+        flex: 1 1 auto;
+        justify-content: center;
       }
       .form-row {
         grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .med-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 9px 10px;
+      }
+      .med-alt-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hospital-summary {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .hospital-patient-row {
+        min-width: 0 !important;
+        width: 100%;
+      }
+      .intake-row {
+        grid-template-columns: 1fr auto !important;
+      }
+      .intake-row .intake-moment-select {
+        grid-column: 1 / -1;
+      }
+      .cal-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      .cal-year {
+        font-size: 1.15rem;
+        width: 100%;
+        text-align: center;
+        order: -1;
+      }
+      .cal-event {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .actions {
+        gap: 6px;
+      }
+      .actions button {
+        font-size: 0.8rem;
+        padding: 7px 9px;
+      }
+      .btn-trash {
+        margin-left: 0;
+      }
+      input, select, textarea {
+        font-size: 16px;
       }
     }
   </style>
@@ -723,7 +835,7 @@
         </div>
         <div class="save-pill" id="save-status">Opgeslagen op dit toestel</div>
       </div>
-      <nav class="top-nav" aria-label="Hoofdnavigatie" style="grid-template-columns: repeat(6, 1fr);">
+      <nav class="top-nav" aria-label="Hoofdnavigatie">
         <button class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
           <span>💊</span>
           <span>Overzicht</span>
@@ -1030,7 +1142,7 @@
               Aangemaakt op <strong id="hosp-date"></strong> · Reserve: <strong id="hosp-reserve"></strong> dagen · Altijd actuele bijsluiter/voorschrift controleren
             </div>
           </div>
-          <div class="form-row" style="gap:8px; margin:0; min-width:260px;">
+          <div class="form-row hospital-patient-row" style="gap:8px; margin:0; min-width:260px;">
             <input id="hosp-patient" type="text" placeholder="Naam patiënt (optioneel)" oninput="renderHospitalView()" style="padding:8px 10px; font-size:0.9rem;" />
             <input id="hosp-dob" type="text" placeholder="Geboortedatum (optioneel)" oninput="renderHospitalView()" style="padding:8px 10px; font-size:0.9rem;" />
           </div>
@@ -1692,7 +1804,7 @@
           `<option value="custom" ${selectVal === 'custom' ? 'selected' : ''}>Andere (zelf invullen)…</option>`
         ].join('');
         return `
-          <div data-row-idx="${idx}" style="background:#f8fbfa; border:1px solid var(--border); border-radius:12px; padding:10px; display:grid; grid-template-columns:1.4fr 1fr auto; gap:8px; align-items:start;">
+          <div data-row-idx="${idx}" class="intake-row" style="background:#f8fbfa; border:1px solid var(--border); border-radius:12px; padding:10px; display:grid; grid-template-columns:1.4fr 1fr auto; gap:8px; align-items:start;">
             <select class="intake-moment-select" onchange="toggleIntakeRowCustom(this); syncDailyFromIntakeRows();">${optionsHtml}</select>
             <input type="time" class="intake-time-input" value="${escapeHtml(item.time || '')}" aria-label="Uur van inname" onchange="syncDailyFromIntakeRows()" />
             <button type="button" class="btn-light btn-small" title="Verwijder tijdstip" onclick="removeIntakeRow(this)">✕</button>
@@ -2547,4 +2659,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
